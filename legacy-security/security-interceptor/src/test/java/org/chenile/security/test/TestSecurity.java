@@ -93,6 +93,21 @@ public class TestSecurity extends BaseSecurityTest {
     }
 
     @Test
+    public void tenant0ANormalUserAccessesAPolymorphVariantThatNeedsNoAuthority() throws Exception {
+        doTestSuccess("tenant0","/polymorphic-premium/foo","t0-normal","t0-normal","foo");
+    }
+
+    @Test
+    public void tenant0ANormalUserAccessesAPolymorphVariantThatNeedsPremium() throws Exception {
+        doTestFailure("tenant0","/polymorphic-premium/bar","t0-normal","t0-normal");
+    }
+
+    @Test
+    public void tenant0APremiumUserAccessesAPolymorphVariantThatNeedsPremium() throws Exception {
+        doTestSuccess("tenant0","/polymorphic-premium/bar","t0-premium","t0-premium","bar");
+    }
+
+    @Test
     public void tenant1APremiumUserAccessesPremiumResource() throws Exception {
         doTestSuccess("tenant1", "/premium", "t1-premium", "t1-premium", "test");
     }

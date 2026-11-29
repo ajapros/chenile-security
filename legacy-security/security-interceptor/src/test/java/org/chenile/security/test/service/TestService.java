@@ -7,4 +7,5 @@ public interface TestService {
 	public Map<String,Object> selectivelyPremium(String option);
 	public Map<String,Object> selectivelyPremium1(String option);
 	public Map<String,Object> normal();
+	public Map<String,Object> polymorphicPremium(String option);
 }

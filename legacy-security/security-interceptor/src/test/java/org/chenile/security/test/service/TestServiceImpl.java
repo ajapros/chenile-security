@@ -26,4 +26,9 @@ public class TestServiceImpl implements TestService {
 	public Map<String, Object> selectivelyPremium1(String option) {
 		return selectivelyPremium(option);
 	}
+
+	@Override
+	public Map<String, Object> polymorphicPremium(String option) {
+		return selectivelyPremium(option);
+	}
 }

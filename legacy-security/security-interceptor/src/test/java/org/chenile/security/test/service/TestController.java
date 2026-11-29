@@ -2,6 +2,7 @@ package org.chenile.security.test.service;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.chenile.base.response.GenericResponse;
+import org.chenile.core.polymorph.ChenilePolymorph;
 import org.chenile.http.annotation.ChenileController;
 import org.chenile.http.annotation.InterceptedBy;
 import org.chenile.http.handler.ControllerSupport;
@@ -37,6 +38,16 @@ public class TestController extends ControllerSupport{
 	ResponseEntity<GenericResponse<Map<String, Object>>> selectivelyPremium1(HttpServletRequest request,
 									   @PathVariable("option") String option){
 		return process("selectivelyPremium1",request,option);
+	}
+
+	/** Each option is a polymorph variant; the variant for "bar" needs test.premium, the one for "foo" nothing. */
+	@GetMapping("/polymorphic-premium/{option}")
+	@InterceptedBy("securityInterceptor")
+	@SecurityConfig
+	@ChenilePolymorph("optionPolymorph")
+	ResponseEntity<GenericResponse<Map<String, Object>>> polymorphicPremium(HttpServletRequest request,
+									   @PathVariable("option") String option){
+		return process("polymorphicPremium",request,option);
 	}
 
 	@GetMapping("/normal")

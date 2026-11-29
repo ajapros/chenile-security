@@ -21,6 +21,9 @@ import org.chenile.core.context.ChenileExchange;
  * supports a Lambda that complies to the {@link Function<ChenileExchange,String[]>}.
  * This avoids the compile time dependency to security-interceptor package by classes. <br/>
  * If authorities == null, users will be able to access the service without any authorization restriction<br/>
+ * For a polymorphic operation, the authorities of the request's variant
+ * ({@code ChenilePolymorphVariant.authorities()}) take precedence when the variant lists any, so a provider can
+ * guard each variant differently with a plain {@code @SecurityConfig} on the operation. <br/>
  */
 @Retention(RUNTIME)
 @Target(ElementType.METHOD)

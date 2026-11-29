@@ -1,6 +1,7 @@
 package org.chenile.security.service.impl;
 
 import org.chenile.core.context.ChenileExchange;
+import org.chenile.core.polymorph.ChenilePolymorphVariant;
 import org.chenile.security.model.AuthoritiesSupplier;
 import org.chenile.security.model.SecurityConfig;
 import org.chenile.security.service.SecurityConfigService;
@@ -9,12 +10,27 @@ import org.springframework.context.ApplicationContext;
 
 import java.util.function.Function;
 
+/**
+ * Computes the authorities that guard an operation, in this order:
+ * <ol>
+ *   <li>the authorities of the request's polymorph variant ({@link ChenileExchange#getPolymorphVariant()}), when
+ *   the variant lists any. The variant is resolved in the typing step, which runs before the security
+ *   interceptor;</li>
+ *   <li>the {@link SecurityConfig#authorities()} of the operation;</li>
+ *   <li>the {@link SecurityConfig#authoritiesSupplier()} of the operation.</li>
+ * </ol>
+ * An operation without {@link SecurityConfig} is not guarded.
+ */
 public class SecurityConfigServiceImpl implements SecurityConfigService {
     @Autowired
     ApplicationContext applicationContext;
     public String[] getGuardingAuthorities(ChenileExchange exchange){
         SecurityConfig config = getSecurityConfig(exchange);
         if (config == null) return null;
+        ChenilePolymorphVariant variant = exchange.getPolymorphVariant();
+        if (variant != null && !variant.authorities().isEmpty()) {
+            return variant.authorities().toArray(String[]::new);
+        }
         if (config.authorities().length != 0){
             return config.authorities();
         }

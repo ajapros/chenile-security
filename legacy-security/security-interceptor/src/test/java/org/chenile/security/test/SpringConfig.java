@@ -1,6 +1,10 @@
 package org.chenile.security.test;
 
 import org.chenile.core.context.ChenileExchange;
+import org.chenile.core.model.ChenileServiceDefinition;
+import org.chenile.core.model.OperationDefinition;
+import org.chenile.core.polymorph.ChenilePolymorphProvider;
+import org.chenile.core.polymorph.ChenilePolymorphVariant;
 import org.chenile.security.model.AuthoritiesSupplier;
 import org.chenile.security.test.service.TestService;
 import org.chenile.security.test.service.TestServiceImpl;
@@ -12,6 +16,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 
 @Configuration
@@ -30,6 +36,21 @@ public class SpringConfig extends SpringBootServletInitializer{
 
 	@Bean public Function<ChenileExchange,String[]> supplier(AuthoritiesSupplier as){
 		return as::getAuthorities;
+	}
+
+	/** Variants of /polymorphic-premium/{option}: "foo" needs no authority of its own, "bar" needs test.premium. */
+	@Bean public ChenilePolymorphProvider optionPolymorph(){
+		return new ChenilePolymorphProvider() {
+			@Override
+			public List<ChenilePolymorphVariant> getVariants(ChenileServiceDefinition serviceDefinition,
+					OperationDefinition operationDefinition) {
+				return List.of(
+						new ChenilePolymorphVariant(variantName(operationDefinition, "foo"), "Option foo",
+								Map.of(), Map.of(), Map.of(), Map.of("option", "foo"), null, List.of()),
+						new ChenilePolymorphVariant(variantName(operationDefinition, "bar"), "Option bar",
+								Map.of(), Map.of(), Map.of(), Map.of("option", "bar"), null, List.of("test.premium")));
+			}
+		};
 	}
 
 	@Bean public AuthoritiesSupplier authoritiesSupplier(){
