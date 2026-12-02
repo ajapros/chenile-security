@@ -32,6 +32,8 @@ public class GatewayProperties {
         private boolean forwardAuthorization = true;
         private List<Header> headers = new ArrayList<>(List.of(
                 header("x-tenant-id", "tenant"),
+                // the header Chenile services read the tenant from (ContextContainer, cconfig, data routing)
+                header("x-chenile-tenant-id", "tenant"),
                 header("x-user-id", "user_id"),
                 header("x-acls", "acls")));
 
