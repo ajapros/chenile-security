@@ -34,7 +34,9 @@ public class AuthFrameworkResourceServerAutoConfiguration {
     static class ServletSecurityContextConfiguration {
         @Bean
         @ConditionalOnMissingBean
-        RequestSecurityContextFilter requestSecurityContextFilter(RequestSecurityContextHolder contextHolder) {
+        // not "requestSecurityContextFilter": applications that copied the sample's filter use that bean name,
+        // and a second bean of the same name fails startup
+        RequestSecurityContextFilter chenileRequestSecurityContextFilter(RequestSecurityContextHolder contextHolder) {
             return new RequestSecurityContextFilter(contextHolder);
         }
     }
